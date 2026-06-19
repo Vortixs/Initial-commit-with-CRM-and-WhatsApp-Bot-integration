@@ -1,0 +1,16 @@
+{
+  "negocio": "Autoestetica sebas",
+  "marca": "",
+  "comision": 14,
+  "iva": 21,
+  "iibb": 3,
+  "cuotas": 0,
+  "costoFijo": 0,
+  "darkTheme": false,
+  "telefono": "",
+  "direccion": "",
+  "legal": "Los precios detallados están sujetos a modificaciones sin previo aviso.\nGracias por confiar en nosotros.",
+  "waSaludo": "¡Hola! Te envío el presupuesto de los servicios de autoestética que consultaste:",
+  "waDespedida": "Cualquier duda, estamos a tu disposición.\nSaludos desde *Autoestética*!",
+  "waConfirmacionTurno": "✅ Turno guardado exitosamente para {{nombre}} a las {{hora}}. Servicio: {{servicio}}"
+}

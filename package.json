@@ -1,0 +1,46 @@
+{
+  "name": "calculadora-ml",
+  "version": "1.0.0",
+  "description": "Calculadora Mercado Libre",
+  "main": "main.js",
+  "author": "Neumaticos Valdez",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^38.8.6",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.neumaticosvaldez.calculadora",
+    "productName": "Calculadora ML",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "public/**/*",
+      "data/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "whatsapp-web.js": "^1.34.7",
+    "xlsx": "^0.18.5"
+  }
+}

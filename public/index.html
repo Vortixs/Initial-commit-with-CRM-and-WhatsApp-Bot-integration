@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CRM Híbrido — Autoestética</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="splash-screen">
+  <div class="splash-content">
+    <img src="assets/logo.png" alt="Autoestética" class="neon-logo">
+    <div class="progress-bar-container">
+      <div class="progress-bar"></div>
+    </div>
+    <div class="splash-text">Cargando Sistema...</div>
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <img src="assets/logo.png" alt="Logo" class="brand-mark"/>
+    <h1 id="nombre-negocio">Mi Negocio</h1>
+    <span id="nombre-marca" class="marca-badge">Marca</span>
+  </div>
+  <nav class="nav">
+    <button class="nav-item active" onclick="showTab('dashboard')"><span class="icon">📊</span> Dashboard</button>
+    <button class="nav-item" onclick="showTab('calculadora')"><span class="icon">🧮</span> Calculadora</button>
+    <button class="nav-item" onclick="showTab('crm')"><span class="icon">👥</span> Clientes (CRM)</button>
+    <button class="nav-item" onclick="showTab('presupuestos')"><span class="icon">🛒</span> Presupuestos</button>
+    <button class="nav-item" onclick="showTab('pedidos')"><span class="icon">📦</span> Pedidos</button>
+    <button class="nav-item" onclick="showTab('agenda')"><span class="icon">📅</span> Agenda / Turnos</button>
+    <button class="nav-item" onclick="showTab('taller')"><span class="icon">🛠️</span> Tablero Taller</button>
+    <button class="nav-item" onclick="showTab('productos')"><span class="icon">🗂️</span> Productos</button>
+    <button class="nav-item" onclick="showTab('whatsapp')"><span class="icon">💬</span> WhatsApp Bot</button>
+    <button class="nav-item" onclick="showTab('config')"><span class="icon">⚙️</span> Configuración</button>
+  </nav>
+  <div class="sidebar-footer">v2.0 — Híbrido<br>Datos locales</div>
+</div>
+
+<div class="main">
+  <!-- ÁREA DE IMPRESIÓN (OCULTA) -->
+  <div id="print-area">
+    <div class="print-header">
+      <div class="print-logo"><img src="assets/logo.png" alt="Logo" id="print-logo-img"></div>
+      <div class="print-title">
+        <h1 id="print-doc-type">PRESUPUESTO</h1>
+        <p>Fecha: <span id="print-date"></span></p>
+        <p>Nº: <span id="print-number"></span></p>
+        <p id="print-business-name" style="font-weight:800; margin-top:8px; font-size:15px; color:#000;"></p>
+        <p id="print-contact" style="font-size:11px; color:#555; margin-top:2px"></p>
+      </div>
+    </div>
+    <div style="margin-bottom:20px; padding:10px; border:1px solid #ccc; background:#f9f9f9">
+      <strong>Cliente:</strong> <span id="print-client-name">Consumidor Final</span><br>
+      <span id="print-client-details" style="font-size:12px; color:#555;"></span>
+    </div>
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th style="width:10%; text-align:center;">Cant.</th>
+          <th style="width:50%;">Descripción</th>
+          <th style="width:20%; text-align:right">Precio Unitario</th>
+          <th style="width:20%; text-align:right">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody id="print-tbody"></tbody>
+    </table>
+    <div class="print-total">
+      TOTAL: <span id="print-total-val">$0</span>
+    </div>
+    <div class="print-footer" id="print-footer-text">
+      Los precios detallados están sujetos a modificaciones sin previo aviso.<br>
+      Gracias por confiar en nosotros.
+    </div>
+  </div>
+
+  <div class="topbar">
+    <h2 id="topbar-title">📊 Dashboard</h2>
+    <div class="actions">
+      <button class="btn btn-icon" id="btn-theme" onclick="toggleTheme()" title="Cambiar tema" style="margin-right:8px; border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center;">🌙</button>
+      <div class="precio-mode" id="modo-precio" style="display:none;">
+        <button class="active" onclick="setModo('contado')">Contado</button>
+        <button onclick="setModo('credito')">0-30-60-90</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btn-export-csv" onclick="exportarCSV()" style="display:none;">⬇ Exportar CSV</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="tab-panel active">
+      <div class="cards-row" id="dash-cards"></div>
+      <div class="table-wrap" style="margin-top:20px; padding:20px;">
+        <h3>Últimos Movimientos</h3>
+        <p style="color:var(--text3); font-size:13px;">Resumen de actividad reciente (Presupuestos y Pedidos)</p>
+        <table style="margin-top:15px;">
+          <thead>
+            <tr><th>Fecha</th><th>Tipo</th><th>Cliente</th><th>Total</th><th>Estado</th></tr>
+          </thead>
+          <tbody id="dash-activity-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CALCULADORA -->
+    <div id="tab-calculadora" class="tab-panel">
+      <div class="cards-row" id="resumen-cards"></div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <input class="search-box" type="text" placeholder="🔍 Buscar por descripción o línea..." oninput="filtrar(this.value)"/>
+          <select class="filter-sel" onchange="filtrarTipo(this.value)">
+            <option value="">Todos los tipos</option>
+            <option value="Lavado Premium">Lavado Premium</option>
+            <option value="Tratamiento Cerámico">Tratamiento Cerámico</option>
+            <option value="Pulido/Corrección">Pulido/Corrección</option>
+            <option value="Limpieza Interior">Limpieza Interior</option>
+            <option value="PPF/Polarizado">PPF/Polarizado</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="tabla-calc">
+            <thead>
+              <tr>
+                <th>Descripción</th>
+                <th>Línea</th>
+                <th>Tipo</th>
+                <th style="text-align:right">Precio Venta</th>
+                <th style="text-align:right">Costo Compra</th>
+                <th style="text-align:right">Comisión ML</th>
+                <th style="text-align:right">IVA Com.</th>
+                <th style="text-align:right">IIBB</th>
+                <th style="text-align:right">Cuotas</th>
+                <th style="text-align:right">Total Desc.</th>
+                <th style="text-align:right">NETO</th>
+                <th style="text-align:right">Ganancia</th>
+                <th style="text-align:center">Margen</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-calc"></tbody>
+            <tfoot id="tfoot-calc"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CRM (CLIENTES) -->
+    <div id="tab-crm" class="tab-panel">
+      <div class="prod-toolbar">
+        <p class="section-title" style="margin:0;flex:1">Gestión de Clientes</p>
+        <div class="prod-toolbar-actions">
+          <button class="btn btn-primary" onclick="abrirModalCliente()">＋ Nuevo Cliente</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <input class="search-box" type="text" id="search-cliente" placeholder="🔍 Buscar cliente por nombre o ciudad..." oninput="renderizarClientes()"/>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente / Empresa</th>
+              <th>Contacto</th>
+              <th>Ciudad / Provincia</th>
+              <th>Estado</th>
+              <th style="text-align:center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-clientes"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PERFIL CLIENTE -->
+    <div id="tab-perfil-cliente" class="tab-panel">
+      <div class="prod-toolbar">
+        <button class="btn btn-ghost" onclick="showTab('crm')">⬅ Volver</button>
+        <p class="section-title" style="margin:0;flex:1" id="perfil-nombre">Perfil de Cliente</p>
+        <button class="btn btn-primary" id="btn-edit-perfil">✏️ Editar</button>
+      </div>
+      
+      <div class="cards-row" id="perfil-stats"></div>
+      
+      <div style="display:flex; gap:20px; margin-top:20px;">
+        <!-- Detalles -->
+        <div class="table-wrap" style="flex:1; padding:20px;">
+          <h3>Datos de Contacto</h3>
+          <div style="margin-top:15px; font-size:13px; line-height:1.8;">
+            <p><strong>Propietario:</strong> <span id="perfil-propietario"></span></p>
+            <p><strong>Teléfono:</strong> <span id="perfil-telefono"></span></p>
+            <p><strong>WhatsApp:</strong> <span id="perfil-whatsapp"></span></p>
+            <p><strong>Email:</strong> <span id="perfil-email"></span></p>
+            <p><strong>Dirección:</strong> <span id="perfil-direccion"></span></p>
+            <p><strong>Ciudad/Provincia:</strong> <span id="perfil-ubicacion"></span></p>
+            <p><strong>Alta:</strong> <span id="perfil-alta"></span></p>
+            <p><strong>Observaciones:</strong> <br><span id="perfil-obs" style="color:var(--text3)"></span></p>
+          </div>
+        </div>
+        
+        <!-- Historial -->
+        <div class="table-wrap" style="flex:2; padding:20px;">
+          <h3>Historial de Pedidos y Presupuestos</h3>
+          <table style="margin-top:15px; font-size:12px;">
+            <thead>
+              <tr><th>Fecha</th><th>Tipo</th><th>Total</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="perfil-historial"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;" class="table-wrap">
+        <div class="prod-toolbar" style="padding: 15px; border-bottom: 1px solid var(--border); margin:0;">
+          <h3 style="margin:0; flex:1;">Vehículos Registrados</h3>
+          <button class="btn btn-primary btn-sm" onclick="abrirModalVehiculo()">＋ Agregar Vehículo</button>
+        </div>
+        <table style="margin-top:0;">
+          <thead>
+            <tr><th>Patente</th><th>Marca / Modelo</th><th>Color / Año</th><th>Observaciones</th><th style="text-align:center">Acciones</th></tr>
+          </thead>
+          <tbody id="perfil-vehiculos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PRESUPUESTOS -->
+    <div id="tab-presupuestos" class="tab-panel">
+      <div class="prod-toolbar" style="justify-content:space-between">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <select id="presupuesto-cliente-sel" class="filter-sel" style="min-width:250px;">
+            <option value="">Seleccionar Cliente...</option>
+          </select>
+          <button class="btn btn-primary" onclick="abrirModalProductoPresupuesto()">＋ Agregar Producto</button>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-success" onclick="guardarPresupuesto()">💾 Guardar Presupuesto</button>
+        </div>
+      </div>
+      
+      <div style="display:flex; gap:20px;">
+        <div class="table-wrap" style="flex:2;">
+          <table id="tabla-carrito">
+            <thead>
+              <tr>
+                <th style="width:10%; text-align:center;">Cant.</th>
+                <th style="width:45%; text-align:left;">Descripción</th>
+                <th style="width:20%; text-align:right">Precio Unitario</th>
+                <th style="width:20%; text-align:right">Subtotal</th>
+                <th style="width:5%; text-align:center">Quitar</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-carrito"></tbody>
+          </table>
+          <div style="padding:15px; text-align:right; border-top:1px solid var(--border);">
+            <div style="margin-bottom:10px;">
+              Subtotal: <span id="carrito-subtotal-ui">$0</span>
+            </div>
+            <div style="margin-bottom:10px;">
+              Descuento (%): <input type="number" id="carrito-descuento-input" class="cant-input" style="width:60px;" value="0" min="0" max="100" onchange="renderizarCarrito()">
+              <span id="carrito-desc-val-ui" style="color:var(--red); margin-left:10px;">-$0</span>
+            </div>
+            <div style="font-size:18px; font-weight:800; color:var(--green)">
+              TOTAL: <span id="carrito-total-ui">$0</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="table-wrap" style="flex:1; padding:15px;">
+          <h3>Historial de Presupuestos</h3>
+          <div style="margin-top:10px; max-height:400px; overflow-y:auto;">
+            <table style="font-size:11px;">
+              <tbody id="tbody-lista-presupuestos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PEDIDOS -->
+    <div id="tab-pedidos" class="tab-panel">
+      <div class="prod-toolbar">
+        <p class="section-title" style="margin:0;flex:1">Gestión de Pedidos</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID Pedido</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th style="text-align:right">Total</th>
+              <th>Estado</th>
+              <th style="text-align:center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pedidos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AGENDA / TURNOS -->
+    <div id="tab-agenda" class="tab-panel">
+      <div class="prod-toolbar">
+        <p class="section-title" style="margin:0;flex:1">Agenda de Turnos</p>
+        <div class="prod-toolbar-actions">
+          <button class="btn btn-primary" onclick="abrirModalTurno()">＋ Nuevo Turno</button>
+        </div>
+      </div>
+      <div id="agenda-dias-container" style="display:flex; flex-direction:column; gap:20px; margin-top:10px;">
+        <!-- Los días y turnos se renderizarán aquí -->
+      </div>
+    </div>
+
+    <!-- TABLERO TALLER (KANBAN) -->
+    <div id="tab-taller" class="tab-panel">
+      <div class="prod-toolbar">
+        <p class="section-title" style="margin:0;flex:1">Taller en Vivo</p>
+      </div>
+      <div class="kanban-board">
+        <div class="kanban-column" id="col-pendiente" ondragover="allowDrop(event)" ondrop="drop(event, 'Pendiente')">
+          <div class="kanban-header badge-blue">Pendientes</div>
+          <div class="kanban-cards" id="cards-pendiente"></div>
+        </div>
+        <div class="kanban-column" id="col-en-taller" ondragover="allowDrop(event)" ondrop="drop(event, 'En Taller')">
+          <div class="kanban-header badge-yellow">En Taller</div>
+          <div class="kanban-cards" id="cards-en-taller"></div>
+        </div>
+        <div class="kanban-column" id="col-finalizado" ondragover="allowDrop(event)" ondrop="drop(event, 'Finalizado')">
+          <div class="kanban-header badge-green">Finalizados</div>
+          <div class="kanban-cards" id="cards-finalizado"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTOS -->
+    <div id="tab-productos" class="tab-panel">
+      <div class="prod-toolbar">
+        <p class="section-title" style="margin:0;flex:1">Gestión de Productos</p>
+        <div class="prod-toolbar-actions">
+          <button class="btn btn-ghost" onclick="importarLista()">⬆ Importar Excel/CSV</button>
+          <button class="btn btn-primary" onclick="abrirModalProducto()">＋ Agregar Producto</button>
+        </div>
+      </div>
+      <div class="prod-list" id="prod-list"></div>
+    </div>
+
+    <!-- WHATSAPP BOT -->
+    <div id="tab-whatsapp" class="tab-panel">
+      <div class="prod-toolbar">
+        <p class="section-title" style="margin:0;flex:1">Integración WhatsApp</p>
+        <div class="prod-toolbar-actions">
+          <button class="btn btn-primary" onclick="conectarWhatsApp()">↻ Reconectar</button>
+          <button class="btn btn-danger" onclick="desconectarWhatsApp()">🔌 Desvincular</button>
+        </div>
+      </div>
+      <div class="cards-row" style="margin-top:20px;">
+        <div class="card" style="flex:1;">
+          <div class="card-label">Estado de Conexión</div>
+          <div class="card-value" id="wa-status-text" style="font-size:24px;">Cargando...</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:20px; margin-top:20px;">
+        <div class="table-wrap" style="flex:1; padding:20px; text-align:center; min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <h3 style="margin-bottom:15px;">Escaneá el código QR</h3>
+          <img id="wa-qr-img" src="" alt="QR Code" style="display:none; max-width:250px; border:10px solid white; border-radius:10px;"/>
+          <p id="wa-qr-help" style="color:var(--text3); margin-top:15px; font-size:14px;">Abre WhatsApp en tu celular > Dispositivos Vinculados > Vincular un dispositivo.</p>
+        </div>
+        <div class="table-wrap" style="flex:1; padding:20px;">
+          <h3>Instrucciones del Bot Conversacional</h3>
+          <p style="font-size:14px; line-height:1.6; margin-top:15px; color:var(--text2);">
+            El bot ahora funciona de manera automática e interactiva. Cuando un cliente envíe un mensaje (ej: "Hola"), el sistema le responderá con un menú paso a paso.
+          </p>
+          <div style="background:var(--surface2); padding:15px; border-radius:8px; margin-top:15px; font-family:monospace; font-size:13px; color:var(--green); text-align:left;">
+            1. El bot pregunta el Servicio.<br>
+            2. El bot pregunta el Vehículo.<br>
+            3. El bot pregunta Fecha y Horario.<br>
+            4. El bot pregunta el Nombre.
+          </div>
+          <p style="font-size:13px; margin-top:15px; color:var(--text3);">Al finalizar, el sistema agendará el turno automáticamente en el CRM y le enviará al cliente tu <strong>Respuesta de Confirmación</strong> configurada en la pestaña Plantillas.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG -->
+    <div id="tab-config" class="tab-panel">
+      <div class="config-grid">
+        <div class="config-card">
+          <h3>🏪 Mi Negocio</h3>
+          <div class="field"><label>Nombre del negocio</label><input type="text" id="cfg-negocio"/></div>
+          <div class="field"><label>Marca principal</label><input type="text" id="cfg-marca"/></div>
+          <div class="field"><label>Teléfono (PDF)</label><input type="text" id="cfg-telefono"/></div>
+          <div class="field"><label>Dirección (PDF)</label><input type="text" id="cfg-direccion"/></div>
+        </div>
+        <div class="config-card">
+          <h3>📊 Parámetros Mercado Libre</h3>
+          <div class="field"><label>Comisión ML (%)</label><input type="number" id="cfg-comision" step="0.5"/></div>
+          <div class="field"><label>IVA sobre comisión (%)</label><input type="number" id="cfg-iva" step="0.5"/></div>
+          <div class="field"><label>Retención IIBB (%)</label><input type="number" id="cfg-iibb" step="0.5"/></div>
+          <div class="field"><label>Cuotas sin interés (%)</label><input type="number" id="cfg-cuotas" step="0.5"/></div>
+          <div class="field"><label>Costo fijo por venta ($)</label><input type="number" id="cfg-costoFijo" step="100"/></div>
+        </div>
+        <div class="config-card">
+          <h3>💬 Plantillas</h3>
+          <div class="field"><label>Saludo inicial (WA)</label><textarea id="cfg-wa-saludo" rows="2"></textarea></div>
+          <div class="field"><label>Despedida (WA)</label><textarea id="cfg-wa-despedida" rows="2"></textarea></div>
+          <div class="field"><label>Respuesta Confirmación de Turno (WA)<br><small style="color:var(--text3)">Usa {{nombre}}, {{hora}}, {{servicio}}</small></label><textarea id="cfg-wa-confirmacion" rows="2"></textarea></div>
+          <div class="field"><label>Pie de Presupuesto (PDF)</label><textarea id="cfg-legal" rows="3"></textarea></div>
+        </div>
+      </div>
+      <div style="margin-top:16px"><button class="btn btn-success" onclick="guardarConfig()">💾 Guardar Configuración</button></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div class="modal-overlay" id="modal-producto">
+  <div class="modal">
+    <h3 id="modal-titulo">Agregar Producto</h3>
+    <input type="hidden" id="prod-id"/>
+    <div class="field"><label>Descripción</label><input type="text" id="prod-desc"/></div>
+    <div class="field"><label>Línea</label><input type="text" id="prod-linea"/></div>
+    <div class="field">
+      <label>Tipo</label>
+      <select id="prod-tipo">
+        <option value="Lavado Premium">Lavado Premium</option>
+        <option value="Tratamiento Cerámico">Tratamiento Cerámico</option>
+        <option value="Pulido/Corrección">Pulido/Corrección</option>
+        <option value="Limpieza Interior">Limpieza Interior</option>
+        <option value="PPF/Polarizado">PPF/Polarizado</option>
+      </select>
+    </div>
+    <div class="field"><label>Contado ($)</label><input type="number" id="prod-contado"/></div>
+    <div class="field"><label>0-30-60-90 ($)</label><input type="number" id="prod-credito"/></div>
+    <div class="field"><label>Costo Compra ($)</label><input type="number" id="prod-costo"/></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-producto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarProducto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal" style="max-width:600px;">
+    <h3 id="modal-cliente-titulo">Nuevo Cliente</h3>
+    <input type="hidden" id="cli-id"/>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+      <div class="field"><label>Nombre del Cliente / Empresa *</label><input type="text" id="cli-nombre"/></div>
+      <div class="field"><label>Propietario / Contacto</label><input type="text" id="cli-propietario"/></div>
+      <div class="field"><label>Teléfono</label><input type="text" id="cli-telefono"/></div>
+      <div class="field"><label>WhatsApp</label><input type="text" id="cli-whatsapp"/></div>
+      <div class="field"><label>Email</label><input type="text" id="cli-email"/></div>
+      <div class="field"><label>Dirección</label><input type="text" id="cli-direccion"/></div>
+      <div class="field"><label>Ciudad</label><input type="text" id="cli-ciudad"/></div>
+      <div class="field"><label>Provincia</label><input type="text" id="cli-provincia"/></div>
+      <div class="field" style="grid-column: span 2;"><label>Observaciones</label><textarea id="cli-obs" rows="2"></textarea></div>
+      <div class="field">
+        <label>Estado</label>
+        <select id="cli-estado">
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCliente()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BUSCAR PROD PARA PRESUPUESTO -->
+<div class="modal-overlay" id="modal-add-prod-presupuesto">
+  <div class="modal" style="max-width:700px;">
+    <h3>Agregar Producto al Presupuesto</h3>
+    <div class="field"><input type="text" id="search-prod-pres" class="search-box" placeholder="Buscar producto..." oninput="renderizarSearchProdPresupuesto()"/></div>
+    <div style="max-height:300px; overflow-y:auto;">
+      <table style="font-size:11px;">
+        <tbody id="tbody-search-prod-pres"></tbody>
+      </table>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-add-prod-presupuesto')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ACCIONES PRESUPUESTO -->
+<div class="modal-overlay" id="modal-presupuesto-acc">
+  <div class="modal">
+    <h3>Presupuesto #<span id="modal-pres-id"></span></h3>
+    <input type="hidden" id="modal-pres-id-hidden"/>
+    <div style="display:flex; gap:10px; flex-direction:column; margin-top:20px;">
+      <button class="btn btn-success" style="justify-content:center" onclick="convertirAPedido()"><span class="icon">📦</span> Convertir en Pedido</button>
+      <button class="btn btn-ghost" style="justify-content:center" onclick="cambiarEstadoPresupuesto('Aprobado')">✅ Marcar Aprobado</button>
+      <button class="btn btn-ghost" style="justify-content:center" onclick="cambiarEstadoPresupuesto('Rechazado')">❌ Marcar Rechazado</button>
+      <button class="btn btn-ghost" style="justify-content:center" onclick="imprimirPresupuesto()"><span class="icon">📄</span> Exportar a PDF</button>
+      <button class="btn btn-ghost" style="justify-content:center" onclick="enviarWhatsAppPresupuesto()"><span class="icon">💬</span> Enviar por WhatsApp</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-presupuesto-acc')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ACCIONES PEDIDO -->
+<div class="modal-overlay" id="modal-pedido-acc">
+  <div class="modal">
+    <h3>Pedido #<span id="modal-ped-id"></span></h3>
+    <input type="hidden" id="modal-ped-id-hidden"/>
+    <div style="display:flex; gap:10px; flex-direction:column; margin-top:20px;">
+      <button class="btn btn-success" style="justify-content:center" onclick="cambiarEstadoPedido('Entregado')">✅ Marcar como Entregado</button>
+      <button class="btn btn-ghost" style="justify-content:center" onclick="cambiarEstadoPedido('Pendiente')">⏳ Marcar como Pendiente</button>
+      <button class="btn btn-danger" style="justify-content:center" onclick="cambiarEstadoPedido('Cancelado')">❌ Cancelar Pedido</button>
+      <button class="btn btn-ghost" style="justify-content:center" onclick="imprimirPedido()"><span class="icon">📄</span> Imprimir Comprobante</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-pedido-acc')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TURNO -->
+<div class="modal-overlay" id="modal-turno">
+  <div class="modal" style="max-width:500px;">
+    <h3 id="modal-turno-titulo">Nuevo Turno</h3>
+    <input type="hidden" id="turno-id"/>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+      <div class="field" style="grid-column: span 2;">
+        <label>Cliente *</label>
+        <select id="turno-cliente" onchange="cargarVehiculosTurno()"></select>
+      </div>
+      <div class="field" style="grid-column: span 2;">
+        <label>Vehículo *</label>
+        <select id="turno-vehiculo">
+          <option value="">Selecciona un cliente primero</option>
+        </select>
+      </div>
+      <div id="turno-wa-horario-container" style="grid-column: span 2; display:none; background:var(--surface2); padding:10px; border-radius:6px; border-left:4px solid var(--primary);">
+        <small style="color:var(--text3); display:block; margin-bottom:4px;">🕒 Horario solicitado vía WhatsApp (Texto libre):</small>
+        <strong id="turno-wa-horario-texto" style="color:var(--text1);"></strong>
+      </div>
+      <div class="field"><label>Fecha *</label><input type="date" id="turno-fecha"/></div>
+      <div class="field"><label>Hora *</label><input type="time" id="turno-hora"/></div>
+      <div class="field" style="grid-column: span 2;"><label>Servicio a Realizar *</label><input type="text" id="turno-servicio" placeholder="Ej: Tratamiento Cerámico"/></div>
+      <div class="field" style="grid-column: span 2;"><label>Estado</label>
+        <select id="turno-estado">
+          <option value="Pendiente">Pendiente</option>
+          <option value="En Taller">En Taller</option>
+          <option value="Finalizado">Finalizado</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: span 2;"><label>Notas / Observaciones</label><textarea id="turno-notas" rows="2"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="btn-eliminar-turno" style="display:none; margin-right:auto;" onclick="eliminarTurno()">Eliminar</button>
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-turno')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarTurno()">Guardar Turno</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VEHICULO -->
+<div class="modal-overlay" id="modal-vehiculo">
+  <div class="modal" style="max-width:500px;">
+    <h3 id="modal-vehiculo-titulo">Nuevo Vehículo</h3>
+    <input type="hidden" id="veh-id"/>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+      <div class="field"><label>Patente (Placa) *</label><input type="text" id="veh-patente" style="text-transform: uppercase"/></div>
+      <div class="field"><label>Marca *</label><input type="text" id="veh-marca"/></div>
+      <div class="field"><label>Modelo *</label><input type="text" id="veh-modelo"/></div>
+      <div class="field"><label>Año</label><input type="number" id="veh-anio"/></div>
+      <div class="field"><label>Color</label><input type="text" id="veh-color"/></div>
+      <div class="field" style="grid-column: span 2;"><label>Observaciones (Detalles de pintura, daños, etc.)</label><textarea id="veh-obs" rows="2"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-vehiculo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarVehiculo()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

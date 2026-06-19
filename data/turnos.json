@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "idCliente": 2,
+    "idVehiculo": "1781911408502",
+    "fecha": "2026-06-24",
+    "hora": "18:30",
+    "servicio": "Pulido/Corrección",
+    "estado": "En Taller",
+    "notas": "Creado vía WhatsApp Bot. Vehículo: Ford Escort GHIA 1.8"
+  }
+]

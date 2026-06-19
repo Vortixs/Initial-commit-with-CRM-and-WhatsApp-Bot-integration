@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "nombreGomeria": "jorge",
+    "propietario": "camioneta",
+    "telefono": "3382482953",
+    "whatsapp": "3382482953",
+    "email": "jorgemartine8@gmail.com",
+    "direccion": "garay 11",
+    "ciudad": "rufino",
+    "provincia": "santa fe",
+    "observaciones": "pulido y lavado de camioneta",
+    "estado": "Activo",
+    "fechaAlta": "2026-06-17T23:47:01.939Z",
+    "vehiculos": [
+      {
+        "patente": "YFC223",
+        "marca": "Toyota",
+        "modelo": "2013",
+        "anio": "2026",
+        "color": "negra",
+        "observaciones": "rayon en la puerta del acompañante",
+        "id": "1781740109794"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "nombreGomeria": "Alan azcurra",
+    "telefono": "47584026578993",
+    "estado": "Activo",
+    "vehiculos": [
+      {
+        "id": "1781909973758",
+        "patente": "S/D",
+        "marca": "Vehículo",
+        "modelo": "S/D"
+      },
+      {
+        "id": "1781910436844",
+        "patente": "S/D",
+        "marca": "BMW E30",
+        "modelo": "S/D"
+      },
+      {
+        "id": "1781910542462",
+        "patente": "S/D",
+        "marca": "BMW E30",
+        "modelo": "S/D"
+      },
+      {
+        "id": "1781911408502",
+        "patente": "S/D",
+        "marca": "Ford Escort GHIA 1.8",
+        "modelo": "S/D"
+      }
+    ],
+    "fechaAlta": "2026-06-19T22:50:11.228Z"
+  },
+  {
+    "id": 3,
+    "nombreGomeria": "Alan",
+    "telefono": "274697535098939",
+    "estado": "Inactivo",
+    "vehiculos": [
+      {
+        "id": "1781910073248",
+        "patente": "S/D",
+        "marca": "Vehículo",
+        "modelo": "S/D"
+      }
+    ],
+    "fechaAlta": "2026-06-19T23:01:13.248Z",
+    "propietario": "undefined",
+    "whatsapp": "undefined",
+    "email": "undefined",
+    "direccion": "undefined",
+    "ciudad": "undefined",
+    "provincia": "undefined",
+    "observaciones": "undefined"
+  }
+]
